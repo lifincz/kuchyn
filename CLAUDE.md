@@ -13,10 +13,14 @@ Uživatel posílá (obvykle z telefonu) jen **odkaz na recept**, případně tex
    - ingredience s `mnozstvi` (jednotky jako "200 g", "2 lžíce"); při více částech receptu použij `{"skupina": "…"}`,
    - `cas` v minutách (`priprava`, `vareni`, případně `odpocinek`, `celkem`), `porce` číslem,
    - 1–4 krátké `poznamky` (tipy, náhrady), `zdroj` = odkaz.
-3. Ověř, že JSON je validní a v UTF-8.
-4. Commitni a **pushni přímo do větve `main`** (žádná jiná větev ani PR – stránka se nasazuje z `main`).
+3. **Archiv:** stejný obsah ulož i do `recepty/<RRRR-MM-DD>-<kratky-slug>.json` a na **začátek** pole
+   `recepty` v `recepty/index.json` přidej `{"soubor": "…json", "nazev": "…", "pridano": "RRRR-MM-DD"}`
+   (nejnovější první). Když uživatel chce vrátit starší recept, zkopíruj jeho soubor z `recepty/`
+   do `recept.json` a v indexu ho přesuň na začátek.
+4. Ověř, že všechny změněné JSONy jsou validní a v UTF-8.
+5. Commitni a **pushni přímo do větve `main`** (žádná jiná větev ani PR – stránka se nasazuje z `main`).
    Commit message: `Recept: <název>`.
-5. Odpověz jednou dvěma větami: název, počet porcí a kroků, a že se do ~2 minut objeví na projektoru
+6. Odpověz jednou dvěma větami: název, počet porcí a kroků, a že se do ~2 minut objeví na projektoru
    (nebo hned po krátkém OK na ovladači).
 
 ## Co neměnit

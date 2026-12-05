@@ -14,6 +14,18 @@ Když se obsah nevejde, stránkuje se šipkami **← / →** (vpravo dole je `1/
 Stránka každé 2 minuty stáhne `recept.json?t=<timestamp>` a překreslí se, když se změnil.
 Krátké **OK** stáhne recept hned. Poslední recept se drží v `localStorage` (funguje i offline).
 
+## Archiv receptů
+
+Každý recept se ukládá i do `recepty/` a seznam je v `recepty/index.json` (nejnovější první):
+
+```json
+{ "recepty": [ { "soubor": "2026-12-05-pad-thai.json", "nazev": "Pad thai s kuřetem nebo tofu", "pridano": "2026-12-05" } ] }
+```
+
+- **▼** = starší recept, **▲** = novější (vlevo dole na prvních dvířkách je `archiv 2/5`).
+- Krátké **OK** = zpět na aktuální recept (a zároveň ho stáhne).
+- Když přijde nový `recept.json`, stránka se na něj přepne i z archivu.
+
 ## Kalibrace (ovladač)
 
 - **Dlouhé OK** (podržet ~1 s) = zapnout / vypnout kalibraci.
@@ -54,5 +66,6 @@ Kroky piš krátce (1–2 věty) – na dvířkách je velké písmo. Neznámá 
 
 ## Nový recept
 
-Přepiš `recept.json`, commitni a pushni do `main`. Do 2 minut (+ cache GitHub Pages, obvykle
+Přepiš `recept.json`, ulož kopii do `recepty/` a přidej ji na začátek `recepty/index.json`,
+commitni a pushni do `main`. Do 2 minut (+ cache GitHub Pages, obvykle
 do ~1 min po buildu) se projeví na projektoru, nebo krátce zmáčkni OK.
