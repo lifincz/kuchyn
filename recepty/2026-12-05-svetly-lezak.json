@@ -1,0 +1,44 @@
+{
+  "nazev": "Domácí světlý ležák 12°",
+  "porce": "20 l",
+  "cas": { "priprava": 30, "vareni": 300, "celkem": "6 h + 5 týdnů" },
+  "ingredience": [
+    { "skupina": "Slad a voda" },
+    { "mnozstvi": "4,5 kg", "nazev": "plzeňský slad", "pozn": "šrotovaný" },
+    { "mnozstvi": "16 l", "nazev": "voda na vystírku" },
+    { "mnozstvi": "cca 14 l", "nazev": "voda na vyslazování", "pozn": "78 °C" },
+    { "skupina": "Chmel – Žatecký poloraný červeňák" },
+    { "mnozstvi": "40 g", "nazev": "na začátek chmelovaru" },
+    { "mnozstvi": "30 g", "nazev": "30 min před koncem" },
+    { "mnozstvi": "30 g", "nazev": "5 min před koncem" },
+    { "skupina": "Kvašení a lahvování" },
+    { "mnozstvi": "2 sáčky", "nazev": "spodní ležácké kvasnice", "pozn": "např. W-34/70" },
+    { "mnozstvi": "6 g / l", "nazev": "cukr na nakrmení" },
+    { "nazev": "dezinfekce, kvasná nádoba, lahve" }
+  ],
+  "kroky": [
+    "Všechno, co přijde do styku s vychlazenou mladinou, vydezinfikuj.",
+    "Vodu na vystírku ohřej na 55 °C a vmíchej šrot.",
+    { "text": "Drž 52 °C – bílkovinná prodleva.", "minuty": 15 },
+    { "text": "Zahřej na 63 °C a drž.", "minuty": 30 },
+    { "text": "Zahřej na 72 °C a drž, až jodová zkouška nezmodrá.", "minuty": 30 },
+    "Zahřej na 78 °C a přelij do scezovací nádoby.",
+    { "text": "Pomalu sceď a vyslazuj vodou 78 °C, až máš asi 25 l sladiny.", "minuty": 60 },
+    { "text": "Sladinu přiveď k varu a přidej první dávku chmele.", "minuty": 90 },
+    "30 minut před koncem přidej druhou dávku chmele.",
+    "5 minut před koncem přidej třetí dávku.",
+    "Mladinu co nejrychleji zchlaď na 8–10 °C.",
+    "Přes síto ji přelij do kvasné nádoby a pořádně provzdušni.",
+    "Zakvas kvasnicemi a kvas při 8–10 °C 7–10 dní.",
+    "Do lahví přidej cukr, stoč pivo a uzavři.",
+    "Lahve nech 2–3 dny v pokojové teplotě, ať se nasytí.",
+    "Pak je dej ležet do 2–4 °C aspoň na 4 týdny."
+  ],
+  "poznamky": [
+    "Hygiena je základ – špína = kyselé pivo.",
+    "Domácí vaření do 200 l ročně je bez daně, ale musíš ho předem ohlásit celnímu úřadu.",
+    "Pro jedenáctku dej asi 4 kg sladu.",
+    "Obecný recept ve stylu českého ležáku, ne recept pivovaru Hulvát."
+  ],
+  "zdroj": ""
+}
