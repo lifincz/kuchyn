@@ -1,0 +1,44 @@
+{
+  "nazev": "Pad thai s kuřetem nebo tofu",
+  "porce": 2,
+  "cas": { "priprava": 15, "vareni": 15, "odpocinek": 30, "celkem": 60 },
+  "ingredience": [
+    { "skupina": "Nudle" },
+    { "mnozstvi": "150 g", "nazev": "ploché rýžové nudle" },
+    { "mnozstvi": "1 ks", "nazev": "kuřecí prso", "pozn": "nebo blok tofu / 2 hrsti krevet" },
+    { "mnozstvi": "2 ks", "nazev": "vejce" },
+    { "mnozstvi": "1 hrst", "nazev": "nesolené arašídy" },
+    { "mnozstvi": "3 ks", "nazev": "jarní cibulka" },
+    { "mnozstvi": "2 stroužky", "nazev": "česnek" },
+    { "mnozstvi": "1 ks", "nazev": "červená chilli paprička", "pozn": "nebo ¼ lžičky vloček" },
+    { "mnozstvi": "4 lžíce", "nazev": "rostlinný olej" },
+    { "mnozstvi": "1 špetka", "nazev": "sůl" },
+    { "mnozstvi": "1 hrst", "nazev": "čerstvý koriandr" },
+    { "nazev": "limetka", "pozn": "k podávání" },
+    { "skupina": "Omáčka" },
+    { "mnozstvi": "3 lžíce", "nazev": "rybí omáčka" },
+    { "mnozstvi": "3 lžíce", "nazev": "sójová omáčka" },
+    { "mnozstvi": "4 lžíce", "nazev": "třtinový cukr", "pozn": "nebo kokosový / palmový" },
+    { "mnozstvi": "1 lžíce", "nazev": "tamarindová pasta", "pozn": "nebo limetová šťáva / rýžový ocet" }
+  ],
+  "kroky": [
+    { "text": "Nudle namoč do studené vody.", "minuty": 30 },
+    { "text": "Arašídy opraž nasucho ve woku, až zavoní. Hlídej, ať nezčernají.", "minuty": 3 },
+    "Arašídy nech trochu vychladnout a nasekej nadrobno.",
+    "Vejce rozšlehej se solí. Kuře nebo tofu nakrájej na kostičky, krevety oloupej.",
+    "Chilli, jarní cibulku a česnek nakrájej na tenké plátky.",
+    "Všechny suroviny na omáčku vyšlehej dohladka.",
+    { "text": "Ve woku rozpal olej naplno a opeč kuře či tofu dozlatova (krevety jen 1 min).", "minuty": 3 },
+    "Přidej chilli, cibulku a česnek a opékej asi 30 vteřin.",
+    "Vše shrň na kraj, doprostřed vlij vejce a nech napůl ztuhnout.",
+    { "text": "Přidej scezené nudle, promíchej a restuj.", "minuty": 1 },
+    "Zalij omáčkou a prohřej asi 30 vteřin.",
+    "Posyp arašídy a koriandrem, podávej s kouskem limety."
+  ],
+  "poznamky": [
+    "Wok musí být pořádně rozpálený – vše jde rychle, připrav si suroviny předem.",
+    "Místo kuřete lze tofu nebo krevety.",
+    "Tamarind lze nahradit limetovou šťávou nebo rýžovým octem."
+  ],
+  "zdroj": "https://fresh.iprima.cz/recepty/pad-thai-s-kuretem-nebo-tofu-thajske-nudle-ktere-nejde-nemilovat"
+}

@@ -1,0 +1,24 @@
+{
+  "recepty": [
+    {
+      "soubor": "2026-12-05-boeuf-bourguignon.json",
+      "nazev": "Boeuf bourguignon podle Julie Child",
+      "pridano": "2026-12-05"
+    },
+    {
+      "soubor": "2026-12-05-cesnekova-pomazanka.json",
+      "nazev": "Česneková pomazánka se sýrem",
+      "pridano": "2026-12-05"
+    },
+    {
+      "soubor": "2026-12-05-kureci-stripsy.json",
+      "nazev": "Křupavé kuřecí stripsy v panko strouhance",
+      "pridano": "2026-12-05"
+    },
+    {
+      "soubor": "2026-12-05-pad-thai.json",
+      "nazev": "Pad thai s kuřetem nebo tofu",
+      "pridano": "2026-12-05"
+    }
+  ]
+}

@@ -29,6 +29,9 @@
   .msg { font-size: 1.1em; color: #8a3b12; }
   .pg { position: absolute; right: 22px; bottom: 12px; font-size: 26px; font-weight: 800; color: #8a3b12; }
   .banner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 .6em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+  .arch { position: absolute; left: 22px; bottom: 12px; font-size: 24px; font-weight: 800; color: #8a3b12; }
+  .toast { position: absolute; left: 5%; right: 5%; bottom: 60px; background: rgba(20,20,20,.9); color: #fff; padding: 14px 18px; border-radius: 12px; font-size: 30px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+  .toast small { display: block; font-size: .7em; color: #ffd60a; }
   .measure { position: absolute; left: -99999px; top: 0; visibility: hidden; }
   /* kalibrace */
   #overlay { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; display: none; }
@@ -53,8 +56,10 @@
   // ---------- konfigurace ----------
   var VW = 1920, VH = 1080;
   var RECIPE_URL = 'recept.json';
+  var ARCHIVE_DIR = 'recepty/', ARCHIVE_URL = 'recepty/index.json';
   var REFRESH_MS = 2 * 60 * 1000;
   var LS_REGIONS = 'kuchyn.regions.v1', LS_SETTINGS = 'kuchyn.settings.v1', LS_RECIPE = 'kuchyn.recipe.v1';
+  var LS_ARCHIVE = 'kuchyn.archive.v1', LS_ARCH_ITEM = 'kuchyn.arch.';
 
   // Rohy: 1 = levý horní, 2 = pravý horní, 3 = pravý dolní, 4 = levý dolní (souřadnice 1920x1080).
   // Výchozí hodnoty spočtené z fotky projekce (homografie foto -> projektor).
@@ -76,6 +81,10 @@
   var page = 0, totalPages = 1;
   var calib = null; // { r, c, tb, confirmReset }
   var layout = [];  // [{ w, h, pages:[{html,fs}] | null }] pro každou oblast
+  // Archiv: seznam receptů (nejnovější první). Pozice 0 = aktuální recept.json, 1+ = starší.
+  var archive = (loadJSON(LS_ARCHIVE) || {}).recepty || [];
+  var archPos = 0, currentText = null, archReq = 0;
+  var toast = null, toastTimer = null;
 
   var stage = document.getElementById('stage');
   var regionsEl = document.getElementById('regions');
@@ -258,6 +267,8 @@
         html = '<div class="inner" style="font-size:' + pg.fs + 'px">' + pg.html + '</div>';
         if (totalPages > 1) html += '<div class="pg">' + (page > 0 ? '◀ ' : '') + (page + 1) + '/' + totalPages + (page < totalPages - 1 ? ' ▶' : '') + '</div>';
       }
+      if (recipe && idx === 0 && archPos > 0) html += '<div class="arch">archiv ' + archPos + '/' + (entries().length - 1) + '</div>';
+      if (idx === 0 && toast && !calib) html += toastHtml();
       if (calib) html += helpHtml(idx);
       el.innerHTML = html;
       regionsEl.appendChild(el);
@@ -400,7 +411,11 @@
   var LONG_MS = 700;
 
   function longOK() { if (ok.fired) return; ok.fired = true; clearTimeout(ok.timer); toggleCalib(); }
-  function shortOK() { if (calib) calibOK(); else fetchRecipe(); }
+  function shortOK() {
+    if (calib) { calibOK(); return; }
+    if (archPos > 0) { showCurrent(); showToast('Aktuální recept', recipe && recipe.nazev); }
+    fetchRecipe();
+  }
 
   document.addEventListener('keydown', function (e) {
     var k = keyName(e); if (!k) return;
@@ -413,6 +428,8 @@
     if (k === 'back') { if (!e.repeat) handleBack(); return; }
     rep[k] = e.repeat ? (rep[k] || 0) + 1 : 0;
     if (calib) { calibArrow(k, rep[k]); return; }
+    if (k === 'up' && !e.repeat) { browse(-1); return; }
+    if (k === 'down' && !e.repeat) { browse(1); return; }
     if (k === 'left' && page > 0) { page--; render(); }
     if (k === 'right' && page < totalPages - 1) { page++; render(); }
   });
@@ -436,26 +453,91 @@
     recipe = r; recipeText = text; loadError = false; page = 0;
     render();
   }
-  function fetchRecipe() {
+  function getText(url, ok, fail) {
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', RECIPE_URL + '?t=' + Date.now(), true);
+    xhr.open('GET', url + '?t=' + Date.now(), true);
     xhr.setRequestHeader('Cache-Control', 'no-cache');
     xhr.timeout = 15000;
     xhr.onload = function () {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try { applyRecipe(xhr.responseText); localStorage.setItem(LS_RECIPE, xhr.responseText); return; } catch (e) {}
-      }
-      fail();
+      if (xhr.status >= 200 && xhr.status < 300) { try { ok(xhr.responseText); return; } catch (e) {} }
+      if (fail) fail();
     };
-    xhr.onerror = xhr.ontimeout = fail;
+    xhr.onerror = xhr.ontimeout = function () { if (fail) fail(); };
     xhr.send();
-    function fail() { if (!recipe) { loadError = true; render(); } }
+  }
+  // Aktuální recept. Když se změní (nový recept), přepne se na něj i z prohlížení archivu.
+  function setCurrent(text) {
+    JSON.parse(text); // nevalidní JSON vyhodí výjimku
+    if (text === currentText) return;
+    currentText = text;
+    try { localStorage.setItem(LS_RECIPE, text); } catch (e) {}
+    archPos = 0; archReq++;
+    applyRecipe(text);
+  }
+  function fetchRecipe() {
+    getText(RECIPE_URL, setCurrent, function () { if (!recipe) { loadError = true; render(); } });
+    getText(ARCHIVE_URL, function (t) {
+      var a = JSON.parse(t).recepty;
+      if (!Array.isArray(a)) return;
+      archive = a; saveJSON(LS_ARCHIVE, { recepty: a });
+      if (archPos > entries().length - 1) showCurrent();
+    });
+  }
+
+  // ---------- archiv ----------
+  // Pozice 0 = aktuální recept; když je aktuální recept i první v archivu, nezdvojuje se.
+  function entries() {
+    var cur = null;
+    try { cur = currentText ? JSON.parse(currentText).nazev : null; } catch (e) {}
+    var rest = archive.length && cur && archive[0].nazev === cur ? archive.slice(1) : archive;
+    return [{ nazev: cur }].concat(rest);
+  }
+  function showCurrent() {
+    archPos = 0; archReq++;
+    if (currentText) applyRecipe(currentText); else render();
+  }
+  function browse(dir) { // +1 = starší, -1 = novější
+    var list = entries(), n = list.length;
+    if (n < 2) { showToast('Archiv je prázdný'); return; }
+    var pos = archPos + dir;
+    if (pos < 0) { showToast('Nejnovější recept', '▼ starší recepty'); return; }
+    if (pos > n - 1) { showToast('Nejstarší recept v archivu', '▲ novější · OK = aktuální'); return; }
+    if (pos === 0) { showCurrent(); showToast('Aktuální recept', list[0].nazev); return; }
+    var it = list[pos], key = LS_ARCH_ITEM + it.soubor, req = ++archReq;
+    archPos = pos;
+    var cached = null;
+    try { cached = localStorage.getItem(key); } catch (e) {}
+    if (cached) { applyRecipe(cached); showToast('Archiv ' + pos + '/' + (n - 1), it.nazev); }
+    else showToast('Načítám ' + pos + '/' + (n - 1) + '…', it.nazev);
+    getText(ARCHIVE_DIR + it.soubor, function (t) {
+      JSON.parse(t);
+      try { localStorage.setItem(key, t); } catch (e) {}
+      if (req !== archReq) return; // mezitím se listovalo dál
+      applyRecipe(t);
+      if (!cached) showToast('Archiv ' + pos + '/' + (n - 1), it.nazev);
+    }, function () {
+      if (req === archReq && !cached) showToast('Recept se nepodařilo načíst', it.nazev);
+    });
+  }
+
+  // ---------- krátké hlášky ----------
+  function toastHtml() { return '<div class="toast">' + esc(toast.title) + (toast.sub ? '<small>' + esc(toast.sub) + '</small>' : '') + '</div>'; }
+  function paintToast() {
+    var el = regionsEl.children[0]; if (!el) return;
+    var old = el.querySelector('.toast'); if (old) el.removeChild(old);
+    if (toast && !calib) el.insertAdjacentHTML('beforeend', toastHtml());
+  }
+  function showToast(title, sub) {
+    toast = { title: title, sub: sub };
+    paintToast();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast = null; paintToast(); }, 3000);
   }
 
   // ---------- start ----------
   window.addEventListener('resize', function () { fitStage(); });
   fitStage();
-  try { var cached = localStorage.getItem(LS_RECIPE); if (cached) applyRecipe(cached); } catch (e) {}
+  try { var cached = localStorage.getItem(LS_RECIPE); if (cached) setCurrent(cached); } catch (e) {}
   if (!recipe) render();
   fetchRecipe();
   setInterval(fetchRecipe, REFRESH_MS);

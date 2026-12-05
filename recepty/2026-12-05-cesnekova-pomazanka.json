@@ -1,0 +1,26 @@
+{
+  "nazev": "Česneková pomazánka se sýrem",
+  "porce": 4,
+  "cas": { "priprava": 10, "celkem": 10 },
+  "ingredience": [
+    { "mnozstvi": "150 g", "nazev": "eidam", "pozn": "v celku" },
+    { "mnozstvi": "100 g", "nazev": "pomazánkové máslo" },
+    { "mnozstvi": "6 stroužků", "nazev": "česnek" },
+    { "mnozstvi": "1 ks", "nazev": "šalotka" },
+    { "nazev": "sůl, čerstvě mletý pepř" },
+    { "nazev": "pečivo", "pozn": "k podávání" },
+    { "nazev": "hroznové víno", "pozn": "na ozdobu" }
+  ],
+  "kroky": [
+    "Šalotku nasekej nadrobno.",
+    "Eidam nastrouhej najemno a česnek prolisuj.",
+    "V míse smíchej sýr, šalotku, česnek a pomazánkové máslo.",
+    "Vše dobře utři a dochuť solí a pepřem.",
+    "Namaž na pečivo a ozdob půlkami hroznů."
+  ],
+  "poznamky": [
+    "Česnek přidávej podle chuti – 6 stroužků je pořádně ostrá verze.",
+    "Pomazánkové máslo jde nahradit lučinou nebo změklým máslem."
+  ],
+  "zdroj": "https://fresh.iprima.cz/recepty/poctiva-cesnekova-pomazanka-se-salotkou"
+}

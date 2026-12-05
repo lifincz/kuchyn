@@ -1,0 +1,38 @@
+{
+  "nazev": "Křupavé kuřecí stripsy v panko strouhance",
+  "porce": 4,
+  "cas": { "priprava": 25, "vareni": 25, "odpocinek": 5, "celkem": 60 },
+  "ingredience": [
+    { "skupina": "Maso" },
+    { "mnozstvi": "700 g", "nazev": "kuřecí prsa" },
+    { "nazev": "sůl, pepř" },
+    { "skupina": "Trojobal" },
+    { "mnozstvi": "130 g", "nazev": "hladká mouka" },
+    { "mnozstvi": "2 lžíce", "nazev": "sušený česnek", "pozn": "nebo sušená cibule" },
+    { "mnozstvi": "2 lžičky", "nazev": "uzená paprika" },
+    { "mnozstvi": "3 ks", "nazev": "vejce" },
+    { "mnozstvi": "100 g", "nazev": "panko strouhanka" },
+    { "mnozstvi": "1 lžíce", "nazev": "sezam", "pozn": "nebo černucha" },
+    { "skupina": "Na smažení" },
+    { "mnozstvi": "cca 400 ml", "nazev": "olej nebo ghí" }
+  ],
+  "kroky": [
+    "Maso vytáhni z lednice aspoň 1,5 h předem, ať má pokojovou teplotu.",
+    "Nakrájej ho na stejně dlouhé silnější proužky a osol.",
+    "Do mouky vmíchej sušený česnek a uzenou papriku.",
+    "Vejce rozšlehej metličkou a lehce osol. Panko smíchej se sezamem.",
+    "Proužky obal v mouce, pak ve vejci a nakonec v panku.",
+    "Strouhanku nepřimačkávej a obalené kusy nekladej na sebe – zvlhly by.",
+    { "text": "V hlubším hrnci rozehřej tuk na cca 170 °C, stripsy v něm musí plavat.", "minuty": 5 },
+    { "text": "Obalené kusy hned smaž dozlatova, z každé strany asi 3 minuty.", "minuty": 6 },
+    "Nepropichuj je – otáčej kleštěmi. Uvnitř mají mít lehce přes 70 °C.",
+    { "text": "Vyndej na papírovou utěrku a nech odpočinout.", "minuty": 5 },
+    "Posyp petrželkou, čerstvým pepřem a solí."
+  ],
+  "poznamky": [
+    "Smaž hned po obalení, dopředu je nechystej.",
+    "Bez teploměru drž tuk jen na středním stupni.",
+    "Smaž po dávkách, ať tuk moc nevychladne."
+  ],
+  "zdroj": "https://fresh.iprima.cz/recepty/dokrupava-smazene-kureci-stripsy"
+}
