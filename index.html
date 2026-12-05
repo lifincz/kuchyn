@@ -426,6 +426,8 @@
   function handleBack() { if (calib) { calibBack(); return true; } return false; }
   // Volá Android aplikace při stisku Back: true = stránka to zpracovala, false = aplikace se zavře.
   window.kuchynBack = handleBack;
+  // Android aplikace sama rozliší krátké/dlouhé OK (WebView dlouhý stisk nepředává spolehlivě).
+  window.kuchynOk = function (kind) { if (kind === 'long') toggleCalib(); else shortOK(); return true; };
 
   // ---------- načítání receptu ----------
   function applyRecipe(text) {
