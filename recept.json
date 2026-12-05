@@ -1,0 +1,40 @@
+{
+  "nazev": "Kuřecí paprikáš s noky",
+  "porce": 4,
+  "cas": { "priprava": 20, "vareni": 45, "celkem": 65 },
+  "ingredience": [
+    { "skupina": "Paprikáš" },
+    { "mnozstvi": "800 g", "nazev": "kuřecí stehna bez kosti" },
+    { "mnozstvi": "2 ks", "nazev": "cibule", "pozn": "nadrobno" },
+    { "mnozstvi": "2 lžíce", "nazev": "sladká paprika" },
+    { "mnozstvi": "1 ks", "nazev": "červená paprika" },
+    { "mnozstvi": "400 ml", "nazev": "kuřecí vývar" },
+    { "mnozstvi": "200 ml", "nazev": "zakysaná smetana" },
+    { "mnozstvi": "1 lžíce", "nazev": "hladká mouka" },
+    { "mnozstvi": "2 lžíce", "nazev": "sádlo nebo olej" },
+    { "nazev": "sůl, pepř" },
+    { "skupina": "Noky" },
+    { "mnozstvi": "300 g", "nazev": "polohrubá mouka" },
+    { "mnozstvi": "2 ks", "nazev": "vejce" },
+    { "mnozstvi": "150 ml", "nazev": "mléko" },
+    { "nazev": "špetka soli" }
+  ],
+  "kroky": [
+    "Kuře nakrájej na kousky, osol a opepři.",
+    { "text": "Na sádle zpěni cibuli dozlatova.", "minuty": 8 },
+    "Stáhni z plotny, vmíchej sladkou papriku, ať nezhořkne.",
+    "Přidej kuře a nakrájenou červenou papriku, krátce orestuj.",
+    { "text": "Podlij vývarem, přikryj a duš doměkka.", "minuty": 30 },
+    "Mezitím smíchej mouku, vejce, mléko a sůl na husté těsto na noky.",
+    { "text": "Těsto protlač přes struhadlo do vroucí osolené vody, vař, dokud nevyplavou.", "minuty": 3 },
+    "Noky sceď a propláchni, aby se neslepily.",
+    "Smetanu rozmíchej s moukou, vlij do paprikáše a provař.",
+    "Dochuť solí a podávej s noky."
+  ],
+  "poznamky": [
+    "Papriku nikdy nesmaž na plné plotně – zhořkne.",
+    "Smetanu přidávej až na konci a jen krátce provař.",
+    "Místo noků lze podávat těstoviny nebo rýži."
+  ],
+  "zdroj": ""
+}

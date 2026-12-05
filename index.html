@@ -1,0 +1,459 @@
+﻿<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KuchyÅˆ â€“ recept</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  body { font-family: Roboto, "Segoe UI", Arial, sans-serif; -webkit-user-select: none; user-select: none; }
+  /* VirtuÃ¡lnÃ­ plocha 1920x1080, Å¡kÃ¡luje se na velikost okna. Kalibrace se uklÃ¡dÃ¡ v tÄ›chto souÅ™adnicÃ­ch. */
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #000; }
+  .region { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #f6f1e7; color: #151515; overflow: hidden; box-sizing: border-box; }
+  .inner, .measure .inner { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 26px 28px 58px; box-sizing: border-box; overflow: hidden; line-height: 1.22; font-weight: 500; }
+  h1 { font-size: 1.45em; line-height: 1.08; margin: 0 0 .25em; font-weight: 800; overflow-wrap: anywhere; }
+  h2 { font-size: 1.05em; margin: 0 0 .35em; text-transform: uppercase; letter-spacing: .06em; color: #8a3b12; font-weight: 800; }
+  .sub { font-size: .8em; color: #555; margin: 0 0 .5em; }
+  .ing { padding: .14em 0; border-bottom: 2px solid #e2d9c8; overflow-wrap: anywhere; }
+  .ing .q { font-weight: 800; white-space: nowrap; margin-right: .35em; }
+  .ing .p { color: #666; font-size: .85em; }
+  .grp { margin: .45em 0 .1em; font-weight: 800; color: #8a3b12; font-size: .9em; }
+  .step { display: flex; gap: .45em; margin: 0 0 .6em; overflow-wrap: anywhere; }
+  .step .n { flex: 0 0 auto; width: 1.55em; height: 1.55em; border-radius: 50%; background: #151515; color: #f6f1e7; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: .85em; margin-top: .05em; }
+  .step .t { flex: 1 1 auto; }
+  .tm { display: inline-block; background: #8a3b12; color: #fff; font-size: .75em; padding: .05em .4em; border-radius: .3em; margin-left: .3em; white-space: nowrap; }
+  .times { display: grid; grid-template-columns: auto 1fr; gap: .15em .5em; margin: 0 0 .6em; }
+  .times b { font-weight: 800; }
+  .note { margin: 0 0 .45em; padding-left: .8em; position: relative; overflow-wrap: anywhere; }
+  .note::before { content: "â€¢"; position: absolute; left: 0; color: #8a3b12; }
+  .msg { font-size: 1.1em; color: #8a3b12; }
+  .pg { position: absolute; right: 22px; bottom: 12px; font-size: 26px; font-weight: 800; color: #8a3b12; }
+  .banner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 .6em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+  .measure { position: absolute; left: -99999px; top: 0; visibility: hidden; }
+  /* kalibrace */
+  #overlay { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; display: none; }
+  body.calib #overlay { display: block; }
+  .help { position: absolute; left: 6%; right: 6%; top: 50%; transform: translateY(-50%); background: rgba(20,20,20,.88); color: #fff; padding: 18px 22px; border-radius: 14px; font-size: 28px; line-height: 1.3; }
+  .help b { color: #ffd60a; }
+  .help .tb { margin: .2em 0; padding: .15em .4em; border-radius: .3em; }
+  .help .tb.sel { background: #ffd60a; color: #000; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="regions"></div>
+  <svg id="overlay" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+<div class="measure"><div class="region" id="mbox"><div class="inner" id="minner"></div></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- konfigurace ----------
+  var VW = 1920, VH = 1080;
+  var RECIPE_URL = 'recept.json';
+  var REFRESH_MS = 2 * 60 * 1000;
+  var LS_REGIONS = 'kuchyn.regions.v1', LS_SETTINGS = 'kuchyn.settings.v1', LS_RECIPE = 'kuchyn.recipe.v1';
+
+  // Rohy: 1 = levÃ½ hornÃ­, 2 = pravÃ½ hornÃ­, 3 = pravÃ½ dolnÃ­, 4 = levÃ½ dolnÃ­ (souÅ™adnice 1920x1080).
+  // VÃ½chozÃ­ hodnoty spoÄtenÃ© z fotky projekce (homografie foto -> projektor).
+  // Ãšchytky jsou u levÃ©ho okraje dvÃ­Å™ek ve spodnÃ­ polovinÄ›, proto levÃ¡ hrana oblastÃ­ zaÄÃ­nÃ¡ aÅ¾ za nimi.
+  // DvÃ­Å™ko 3 je kratÅ¡Ã­ a v jinÃ© hloubce.
+  var DEFAULT_REGIONS = [
+    { role: 'ingredience', c: [[25, 235], [415, 230], [420, 780], [10, 790]] },
+    { role: 'kroky',       c: [[505, 230], [905, 225], [935, 760], [520, 770]] },
+    { role: 'kroky',       c: [[1005, 235], [1390, 230], [1430, 635], [1035, 640]] },
+    { role: 'info',        c: [[1495, 230], [1765, 225], [1835, 740], [1550, 745]] }
+  ];
+  // NovÃ¡ oblast (napÅ™. pruh na obkladu nad linkou)
+  var NEW_REGION = { role: 'banner', c: [[300, 880], [1300, 880], [1300, 1010], [300, 1010]] };
+
+  // ---------- stav ----------
+  var regions = loadJSON(LS_REGIONS) || clone(DEFAULT_REGIONS);
+  var settings = Object.assign({ fs: 30 }, loadJSON(LS_SETTINGS) || {});
+  var recipe = null, recipeText = null, loadError = false;
+  var page = 0, totalPages = 1;
+  var calib = null; // { r, c, tb, confirmReset }
+  var layout = [];  // [{ w, h, pages:[{html,fs}] | null }] pro kaÅ¾dou oblast
+
+  var stage = document.getElementById('stage');
+  var regionsEl = document.getElementById('regions');
+  var overlay = document.getElementById('overlay');
+  var mbox = document.getElementById('mbox'), minner = document.getElementById('minner');
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function loadJSON(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+
+  // ---------- Å¡kÃ¡lovÃ¡nÃ­ plochy ----------
+  function fitStage() {
+    var s = Math.min(window.innerWidth / VW, window.innerHeight / VH);
+    var tx = (window.innerWidth - VW * s) / 2, ty = (window.innerHeight - VH * s) / 2;
+    stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+  }
+
+  // ---------- corner-pin (homografie -> matrix3d) ----------
+  function solve(A, b) {
+    var n = b.length, i, j, k;
+    for (i = 0; i < n; i++) A[i] = A[i].concat([b[i]]);
+    for (i = 0; i < n; i++) {
+      var max = i;
+      for (j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[max][i])) max = j;
+      var t = A[i]; A[i] = A[max]; A[max] = t;
+      if (Math.abs(A[i][i]) < 1e-12) return null;
+      for (j = i + 1; j < n; j++) {
+        var f = A[j][i] / A[i][i];
+        for (k = i; k <= n; k++) A[j][k] -= f * A[i][k];
+      }
+    }
+    var x = new Array(n);
+    for (i = n - 1; i >= 0; i--) {
+      var s = A[i][n];
+      for (j = i + 1; j < n; j++) s -= A[i][j] * x[j];
+      x[i] = s / A[i][i];
+    }
+    return x;
+  }
+  function matrix3d(c, w, h) {
+    var src = [[0, 0], [w, 0], [w, h], [0, h]], A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], u = c[i][0], v = c[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    var H = solve(A, b);
+    if (!H) return 'none';
+    var m = [H[0], H[3], 0, H[6], H[1], H[4], 0, H[7], 0, 0, 1, 0, H[2], H[5], 0, 1];
+    return 'matrix3d(' + m.map(function (n) { return +n.toFixed(10); }).join(',') + ')';
+  }
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function quadSize(c) {
+    return {
+      w: Math.max(80, Math.round((dist(c[0], c[1]) + dist(c[3], c[2])) / 2)),
+      h: Math.max(60, Math.round((dist(c[0], c[3]) + dist(c[1], c[2])) / 2))
+    };
+  }
+
+  // ---------- formÃ¡tovÃ¡nÃ­ receptu ----------
+  function fmtMin(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'string') return esc(v);
+    var h = Math.floor(v / 60), m = v % 60;
+    return (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m || !h ? m + ' min' : '');
+  }
+  function ingHtml(it) {
+    if (typeof it === 'string') return '<div class="ing">' + esc(it) + '</div>';
+    if (it.skupina) return '<div class="grp">' + esc(it.skupina) + '</div>';
+    return '<div class="ing">' + (it.mnozstvi ? '<span class="q">' + esc(it.mnozstvi) + '</span>' : '') +
+      esc(it.nazev) + (it.pozn ? ' <span class="p">(' + esc(it.pozn) + ')</span>' : '') + '</div>';
+  }
+  function stepHtml(it, i) {
+    var t = typeof it === 'string' ? it : it.text;
+    var min = typeof it === 'object' && it.minuty ? '<span class="tm">â± ' + fmtMin(it.minuty) + '</span>' : '';
+    return '<div class="step"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(t) + min + '</span></div>';
+  }
+
+  // ---------- mÄ›Å™enÃ­ a strÃ¡nkovÃ¡nÃ­ ----------
+  function fits(w, h, html, fs) {
+    mbox.style.width = w + 'px'; mbox.style.height = h + 'px';
+    minner.style.fontSize = fs + 'px';
+    minner.innerHTML = html;
+    return minner.scrollHeight <= minner.clientHeight + 1;
+  }
+  function finalize(w, h, html) {
+    var fs = settings.fs;
+    while (fs > settings.fs * 0.6 && !fits(w, h, html, fs)) fs -= 2;
+    return { html: html, fs: fs };
+  }
+  // RozdÄ›lÃ­ poloÅ¾ky do strÃ¡nek tak, aby se veÅ¡ly do oblasti wÃ—h. header(pageIdx) se pÅ™idÃ¡ na zaÄÃ¡tek kaÅ¾dÃ© strÃ¡nky.
+  function paginate(items, w, h, header) {
+    var pages = [], cur = [];
+    for (var i = 0; i < items.length; i++) {
+      var tryHtml = header(pages.length) + cur.concat(items[i]).join('');
+      if (fits(w, h, tryHtml, settings.fs)) { cur.push(items[i]); continue; }
+      if (cur.length) { pages.push(finalize(w, h, header(pages.length) + cur.join(''))); cur = [items[i]]; }
+      else { pages.push(finalize(w, h, tryHtml)); cur = []; }
+    }
+    if (cur.length || !pages.length) pages.push(finalize(w, h, header(pages.length) + cur.join('')));
+    return pages;
+  }
+
+  function buildLayout() {
+    layout = regions.map(function (r) { var s = quadSize(r.c); return { w: s.w, h: s.h, pages: null }; });
+    totalPages = 1;
+    if (!recipe) return;
+    var R = recipe;
+
+    regions.forEach(function (reg, idx) {
+      var L = layout[idx];
+      if (reg.role === 'ingredience') {
+        var porce = R.porce ? '<p class="sub">' + esc(R.porce) + (typeof R.porce === 'number' ? ' porce' : '') + '</p>' : '';
+        L.pages = paginate((R.ingredience || []).map(ingHtml), L.w, L.h, function (p) {
+          return '<h1>' + esc(R.nazev) + '</h1>' + (p === 0 ? porce : '<p class="sub">pokraÄovÃ¡nÃ­</p>') + '<h2>Ingredience</h2>';
+        });
+      } else if (reg.role === 'info') {
+        var c = R.cas || {}, rows = '';
+        [['PÅ™Ã­prava', c.priprava], ['VaÅ™enÃ­', c.vareni], ['OdpoÄinek', c.odpocinek], ['Celkem', c.celkem]].forEach(function (x) {
+          var v = fmtMin(x[1]); if (v) rows += '<span>' + x[0] + '</span><b>' + v + '</b>';
+        });
+        if (R.porce) rows += '<span>Porce</span><b>' + esc(R.porce) + '</b>';
+        var head = (rows ? '<h2>ÄŒasy</h2><div class="times">' + rows + '</div>' : '');
+        var notes = (R.poznamky || []).map(function (n) { return '<div class="note">' + esc(n) + '</div>'; });
+        L.pages = paginate(notes, L.w, L.h, function (p) { return (p === 0 ? head : '') + (notes.length ? '<h2>PoznÃ¡mky</h2>' : ''); });
+      }
+    });
+
+    // kroky teÄou postupnÄ› pÅ™es vÅ¡echny oblasti s rolÃ­ "kroky" (dvÃ­Å™ka 2 â†’ 3 â†’ dalÅ¡Ã­ strana)
+    var stepRegs = [];
+    regions.forEach(function (r, i) { if (r.role === 'kroky') stepRegs.push(i); });
+    if (stepRegs.length) {
+      var steps = (R.kroky || []).map(stepHtml), chunks = [], pos = 0, k = 0;
+      while (pos < steps.length || chunks.length === 0) {
+        var L = layout[stepRegs[k % stepRegs.length]];
+        var head = chunks.length === 0 ? '<h2>Postup</h2>' : '';
+        var cur = [];
+        while (pos < steps.length && fits(L.w, L.h, head + cur.concat(steps[pos]).join(''), settings.fs)) cur.push(steps[pos++]);
+        if (!cur.length && pos < steps.length) cur.push(steps[pos++]); // jeden dlouhÃ½ krok â€“ zmenÅ¡Ã­ se pÃ­smo
+        chunks.push(finalize(L.w, L.h, head + cur.join('')));
+        k++;
+        if (pos >= steps.length) break;
+      }
+      stepRegs.forEach(function (ri, j) {
+        layout[ri].pages = [];
+        for (var p = 0; p * stepRegs.length + j < chunks.length || p === 0; p++) {
+          layout[ri].pages.push(chunks[p * stepRegs.length + j] || { html: '', fs: settings.fs });
+        }
+      });
+    }
+    layout.forEach(function (L) { if (L.pages) totalPages = Math.max(totalPages, L.pages.length); });
+    if (page >= totalPages) page = totalPages - 1;
+  }
+
+  // ---------- vykreslenÃ­ ----------
+  function render() {
+    buildLayout();
+    regionsEl.innerHTML = '';
+    regions.forEach(function (reg, idx) {
+      var L = layout[idx];
+      var el = document.createElement('div');
+      el.className = 'region';
+      el.style.width = L.w + 'px'; el.style.height = L.h + 'px';
+      el.style.transform = matrix3d(reg.c, L.w, L.h);
+      var html = '';
+      if (!recipe) {
+        if (idx === 0) html = '<div class="inner"><p class="msg">' + (loadError ? 'Recept se nepodaÅ™ilo naÄÃ­st. ZkusÃ­m to znovu.' : 'NaÄÃ­tÃ¡m receptâ€¦') + '</p></div>';
+      } else if (reg.role === 'banner') {
+        html = '<div class="banner" style="font-size:' + Math.round(L.h * 0.45) + 'px">' + esc(recipe.nazev) +
+          (totalPages > 1 ? '&nbsp;Â·&nbsp;' + (page + 1) + '/' + totalPages : '') + '</div>';
+      } else if (L.pages) {
+        var pg = L.pages[Math.min(page, L.pages.length - 1)];
+        // ingredience a info zÅ¯stÃ¡vajÃ­ na poslednÃ­ strÃ¡nce, kroky na prÃ¡zdnÃ½ch strÃ¡nkÃ¡ch prÃ¡zdnÃ©
+        if (reg.role === 'kroky' && page >= L.pages.length) pg = { html: '', fs: settings.fs };
+        html = '<div class="inner" style="font-size:' + pg.fs + 'px">' + pg.html + '</div>';
+        if (totalPages > 1) html += '<div class="pg">' + (page > 0 ? 'â—€ ' : '') + (page + 1) + '/' + totalPages + (page < totalPages - 1 ? ' â–¶' : '') + '</div>';
+      }
+      if (calib) html += helpHtml(idx);
+      el.innerHTML = html;
+      regionsEl.appendChild(el);
+    });
+    drawOverlay();
+  }
+
+  // RychlÃ¡ aktualizace jen geometrie (pÅ™i posunu rohu), plnÃ© pÅ™ekreslenÃ­ se odloÅ¾Ã­.
+  var relayoutTimer = null;
+  function updateGeometry(idx) {
+    var el = regionsEl.children[idx];
+    if (el) {
+      var s = quadSize(regions[idx].c);
+      el.style.width = s.w + 'px'; el.style.height = s.h + 'px';
+      el.style.transform = matrix3d(regions[idx].c, s.w, s.h);
+    }
+    drawOverlay();
+    clearTimeout(relayoutTimer);
+    relayoutTimer = setTimeout(render, 400);
+  }
+
+  // ---------- kalibrace ----------
+  var TOOLBAR = [
+    ['add', 'ï¼‹ PÅ™idat oblast'],
+    ['remove', 'ï¼ Odebrat poslednÃ­ oblast'],
+    ['fsup', 'A+ VÄ›tÅ¡Ã­ pÃ­smo'],
+    ['fsdown', 'Aâˆ’ MenÅ¡Ã­ pÃ­smo'],
+    ['reset', 'â†º VÃ½chozÃ­ rozloÅ¾enÃ­'],
+    ['done', 'âœ“ Hotovo (uloÅ¾it a ukonÄit)']
+  ];
+  var ROLE_NAMES = { ingredience: 'nÃ¡zev + ingredience', kroky: 'postup', info: 'Äasy a poznÃ¡mky', banner: 'pruh s nÃ¡zvem' };
+
+  function helpHtml(idx) {
+    if (!calib) return '';
+    var inToolbar = calib.r >= regions.length;
+    if (inToolbar && idx === 0) {
+      return '<div class="help"><b>KALIBRACE â€“ nabÃ­dka</b><br>' + TOOLBAR.map(function (t, i) {
+        var label = t[1];
+        if (t[0] === 'reset' && calib.confirmReset) label = 'â†º Opravdu? Stiskni OK znovu';
+        if (t[0] === 'fsup' || t[0] === 'fsdown') label += ' (' + settings.fs + ')';
+        return '<div class="tb' + (i === calib.tb ? ' sel' : '') + '">' + label + '</div>';
+      }).join('') + '<small>â–²â–¼ vÃ½bÄ›r Â· OK potvrdit Â· Back zpÄ›t na rohy</small></div>';
+    }
+    if (!inToolbar && idx === calib.r) {
+      return '<div class="help"><b>KALIBRACE</b> Â· oblast ' + (idx + 1) + '/' + regions.length +
+        ' (' + (ROLE_NAMES[regions[idx].role] || regions[idx].role) + ')<br>Roh <b>' + (calib.c + 1) + '</b>' +
+        ' [' + regions[idx].c[calib.c].join(', ') + ']<br><small>Å¡ipky = posun Â· OK = dalÅ¡Ã­ roh Â· Back = zpÄ›t Â· dlouhÃ© OK = konec</small></div>';
+    }
+    return '';
+  }
+
+  function drawOverlay() {
+    if (!calib) { overlay.innerHTML = ''; return; }
+    var s = '';
+    regions.forEach(function (reg, i) {
+      var active = i === calib.r;
+      var pts = reg.c.map(function (p) { return p.join(','); }).join(' ');
+      s += '<polygon points="' + pts + '" fill="none" stroke="' + (active ? '#ff3b30' : '#30d158') + '" stroke-width="' + (active ? 6 : 3) + '"/>';
+      var cx = 0, cy = 0;
+      reg.c.forEach(function (p) { cx += p[0] / 4; cy += p[1] / 4; });
+      if (!active) s += '<text x="' + cx + '" y="' + (cy - 60) + '" font-size="54" font-weight="800" fill="' + (active ? '#ff3b30' : '#30d158') + '" text-anchor="middle" stroke="#000" stroke-width="2">' + (i + 1) + '</text>';
+      reg.c.forEach(function (p, ci) {
+        var on = active && ci === calib.c;
+        s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (on ? 26 : 16) + '" fill="' + (on ? '#ffd60a' : '#000') + '" stroke="' + (active ? '#ff3b30' : '#30d158') + '" stroke-width="4"/>';
+        s += '<text x="' + p[0] + '" y="' + (p[1] + (on ? 11 : 8)) + '" font-size="' + (on ? 32 : 22) + '" font-weight="800" text-anchor="middle" fill="' + (on ? '#000' : '#fff') + '">' + (ci + 1) + '</text>';
+      });
+    });
+    overlay.innerHTML = s;
+  }
+
+  function saveCalib() { saveJSON(LS_REGIONS, regions); saveJSON(LS_SETTINGS, settings); }
+
+  function toggleCalib() {
+    if (calib) { calib = null; document.body.classList.remove('calib'); saveCalib(); }
+    else { calib = { r: 0, c: 0, tb: 0, confirmReset: false }; document.body.classList.add('calib'); }
+    render();
+  }
+
+  function calibOK() {
+    if (calib.r >= regions.length) { toolbarAction(TOOLBAR[calib.tb][0]); return; }
+    calib.c++;
+    if (calib.c > 3) { calib.c = 0; calib.r++; calib.tb = 0; }
+    render();
+  }
+  function calibBack() {
+    calib.confirmReset = false;
+    if (calib.r >= regions.length) { calib.r = regions.length - 1; calib.c = 3; render(); return; }
+    calib.c--;
+    if (calib.c < 0) {
+      if (calib.r === 0) { toggleCalib(); return; } // zpÄ›t z ÃºplnÄ› prvnÃ­ho rohu = konec kalibrace
+      calib.r--; calib.c = 3;
+    }
+    render();
+  }
+  function calibArrow(dir, rep) {
+    if (calib.r >= regions.length) {
+      if (dir === 'up' || dir === 'left') calib.tb = (calib.tb + TOOLBAR.length - 1) % TOOLBAR.length;
+      else calib.tb = (calib.tb + 1) % TOOLBAR.length;
+      calib.confirmReset = false;
+      render(); return;
+    }
+    var step = rep < 6 ? 5 : rep < 16 ? 10 : rep < 30 ? 20 : 40; // pÅ™i podrÅ¾enÃ­ zrychluje
+    var p = regions[calib.r].c[calib.c];
+    if (dir === 'left') p[0] -= step; if (dir === 'right') p[0] += step;
+    if (dir === 'up') p[1] -= step; if (dir === 'down') p[1] += step;
+    p[0] = Math.max(0, Math.min(VW, p[0])); p[1] = Math.max(0, Math.min(VH, p[1]));
+    saveJSON(LS_REGIONS, regions);
+    // nÃ¡povÄ›da s aktuÃ¡lnÃ­mi souÅ™adnicemi
+    var el = regionsEl.children[calib.r];
+    if (el) { var hp = el.querySelector('.help'); if (hp) hp.outerHTML = helpHtml(calib.r); }
+    updateGeometry(calib.r);
+  }
+  function toolbarAction(a) {
+    if (a !== 'reset') calib.confirmReset = false;
+    if (a === 'add') { regions.push(clone(NEW_REGION)); calib.r = regions.length - 1; calib.c = 0; }
+    else if (a === 'remove') { if (regions.length > 1) regions.pop(); }
+    else if (a === 'fsup') settings.fs = Math.min(80, settings.fs + 2);
+    else if (a === 'fsdown') settings.fs = Math.max(16, settings.fs - 2);
+    else if (a === 'reset') {
+      if (!calib.confirmReset) { calib.confirmReset = true; }
+      else { regions = clone(DEFAULT_REGIONS); settings.fs = 30; calib.confirmReset = false; }
+    }
+    else if (a === 'done') { toggleCalib(); return; }
+    saveCalib(); render();
+  }
+
+  // ---------- ovlÃ¡dÃ¡nÃ­ ----------
+  function keyName(e) {
+    switch (e.key) {
+      case 'ArrowLeft': return 'left'; case 'ArrowRight': return 'right';
+      case 'ArrowUp': return 'up'; case 'ArrowDown': return 'down';
+      case 'Enter': case ' ': return 'ok';
+      case 'Escape': case 'Backspace': case 'BrowserBack': case 'GoBack': return 'back';
+    }
+    if (e.keyCode === 13 || e.keyCode === 23) return 'ok';
+    return null;
+  }
+  var ok = { down: false, fired: false, timer: null };
+  var rep = {};
+  var LONG_MS = 700;
+
+  function longOK() { if (ok.fired) return; ok.fired = true; clearTimeout(ok.timer); toggleCalib(); }
+  function shortOK() { if (calib) calibOK(); else fetchRecipe(); }
+
+  document.addEventListener('keydown', function (e) {
+    var k = keyName(e); if (!k) return;
+    e.preventDefault();
+    if (k === 'ok') {
+      if (!ok.down) { ok = { down: true, fired: false, timer: setTimeout(longOK, LONG_MS) }; }
+      else if (e.repeat) longOK(); // Android posÃ­lÃ¡ opakovanÃ½ keydown pÅ™i dlouhÃ©m stisku
+      return;
+    }
+    if (k === 'back') { if (!e.repeat) handleBack(); return; }
+    rep[k] = e.repeat ? (rep[k] || 0) + 1 : 0;
+    if (calib) { calibArrow(k, rep[k]); return; }
+    if (k === 'left' && page > 0) { page--; render(); }
+    if (k === 'right' && page < totalPages - 1) { page++; render(); }
+  });
+  document.addEventListener('keyup', function (e) {
+    var k = keyName(e); if (!k) return;
+    e.preventDefault();
+    if (k === 'ok') { clearTimeout(ok.timer); if (ok.down && !ok.fired) shortOK(); ok.down = false; }
+    else rep[k] = 0;
+  });
+
+  function handleBack() { if (calib) { calibBack(); return true; } return false; }
+  // VolÃ¡ Android aplikace pÅ™i stisku Back: true = strÃ¡nka to zpracovala, false = aplikace se zavÅ™e.
+  window.kuchynBack = handleBack;
+
+  // ---------- naÄÃ­tÃ¡nÃ­ receptu ----------
+  function applyRecipe(text) {
+    if (text === recipeText) return;
+    var r = JSON.parse(text);
+    recipe = r; recipeText = text; loadError = false; page = 0;
+    render();
+  }
+  function fetchRecipe() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', RECIPE_URL + '?t=' + Date.now(), true);
+    xhr.setRequestHeader('Cache-Control', 'no-cache');
+    xhr.timeout = 15000;
+    xhr.onload = function () {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { applyRecipe(xhr.responseText); localStorage.setItem(LS_RECIPE, xhr.responseText); return; } catch (e) {}
+      }
+      fail();
+    };
+    xhr.onerror = xhr.ontimeout = fail;
+    xhr.send();
+    function fail() { if (!recipe) { loadError = true; render(); } }
+  }
+
+  // ---------- start ----------
+  window.addEventListener('resize', function () { fitStage(); });
+  fitStage();
+  try { var cached = localStorage.getItem(LS_RECIPE); if (cached) applyRecipe(cached); } catch (e) {}
+  if (!recipe) render();
+  fetchRecipe();
+  setInterval(fetchRecipe, REFRESH_MS);
+})();
+</script>
+</body>
+</html>
