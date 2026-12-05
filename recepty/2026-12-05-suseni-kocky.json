@@ -1,0 +1,37 @@
+{
+  "nazev": "Jak šetrně osušit kočku po koupeli",
+  "porce": "1 kočka",
+  "cas": { "priprava": 5, "celkem": 30 },
+  "ingredience": [
+    { "skupina": "Pomůcky" },
+    { "mnozstvi": "2–3 ks", "nazev": "velké savé ručníky", "pozn": "předem nahřáté na topení" },
+    { "nazev": "ručník z mikrovlákna" },
+    { "nazev": "fén s chladným / vlažným režimem", "pozn": "jen pokud ho kočka snese" },
+    { "nazev": "kartáč nebo hřeben" },
+    { "nazev": "pamlsky" },
+    { "skupina": "Prostředí" },
+    { "nazev": "teplá místnost bez průvanu", "pozn": "aspoň 22 °C" },
+    { "nazev": "pelíšek se suchou dekou" }
+  ],
+  "kroky": [
+    "Předem zavři okna a dveře a vytop místnost, ať není průvan.",
+    "Ručníky nahřej na topení a připrav si je na dosah.",
+    "Hned po koupeli kočku zabal do ručníku jako do burrita, hlavu nech venku.",
+    "Srst jemně mačkej a tupuj, nedrhni – srst by se zacuchala.",
+    "Mokrý ručník vyměň za suchý a pokračuj.",
+    "Uši a okolí očí jen opatrně otři rohem ručníku.",
+    "Zbytek vody dosaj ručníkem z mikrovlákna.",
+    "Fén jen na nejnižší teplotu a výkon, aspoň 30 cm od kočky.",
+    "Když kočka fén nesnáší, vynech ho – nestresuj ji.",
+    { "text": "Pusť kočku do teplého pelíšku a nech ji doschnout.", "minuty": 20 },
+    "Až je srst skoro suchá, jemně ji pročeš.",
+    "Odměň ji pamlskem a nech ji do úplného uschnutí uvnitř."
+  ],
+  "poznamky": [
+    "Nikdy horký fén, trouba, sušička ani topení přímo na kočku.",
+    "Mluv klidně a pracuj rychle – kočky koupel nemají rády.",
+    "Dlouhosrstá kočka schne déle, dej jí víc času.",
+    "Když se třese nebo je apatická, zavolej veterináře."
+  ],
+  "zdroj": ""
+}
