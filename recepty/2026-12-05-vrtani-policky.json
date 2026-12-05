@@ -1,0 +1,49 @@
+{
+  "nazev": "Jak vrtat a pověsit poličku",
+  "porce": "1 polička",
+  "cas": { "priprava": 15, "celkem": 45 },
+  "ingredience": [
+    { "skupina": "Nářadí" },
+    { "nazev": "vrtačka s příklepem", "pozn": "nebo aku vrtačka" },
+    { "mnozstvi": "6 / 8 mm", "nazev": "vrták do zdiva", "pozn": "podle hmoždinek" },
+    { "nazev": "detektor kabelů a kovu" },
+    { "nazev": "vodováha" },
+    { "nazev": "metr a tužka" },
+    { "nazev": "šroubovák / bity" },
+    { "nazev": "kladívko" },
+    { "nazev": "vysavač" },
+    { "nazev": "ochranné brýle" },
+    { "skupina": "Materiál" },
+    { "nazev": "polička" },
+    { "mnozstvi": "2 ks", "nazev": "konzole", "pozn": "u delší poličky 3" },
+    { "nazev": "hmoždinky", "pozn": "do sádrokartonu speciální" },
+    { "nazev": "vruty do hmoždinek" },
+    { "nazev": "krátké vruty", "pozn": "polička ke konzolím" },
+    { "nazev": "papírová lepicí páska" }
+  ],
+  "kroky": [
+    "Detektorem projeď zeď – nesmí tam vést kabely ani trubky.",
+    "Nevrtej svisle nad a pod zásuvkami a vypínači, tam bývají kabely.",
+    "Tužkou vyznač výšku spodní hrany poličky.",
+    "Vodováhou z ní natáhni vodorovnou čáru.",
+    "Konzole dej asi 10–15 cm od krajů poličky, max. 60–80 cm od sebe.",
+    "Přilož konzoli k čáře a vyznač otvory. Totéž u druhé.",
+    "Na značky nalep pásku, aby vrták neujížděl.",
+    "Na vrtáku si páskou označ hloubku: délka hmoždinky + 5 mm.",
+    "Vrtej kolmo ke zdi. Začni bez příklepu, pak zapni příklep.",
+    "Do sádrokartonu vrtej bez příklepu.",
+    "Otvory vysaj od prachu.",
+    "Hmoždinky zatluč, až jsou zarovnané se zdí.",
+    "Přišroubuj konzole, zatím je nedotahuj naplno.",
+    "Zkontroluj vodováhou, srovnej a dotáhni.",
+    "Polož poličku, zkontroluj vodováhou a zespodu ji přišroubuj ke konzolím.",
+    "Zatěžuj postupně, nejdřív lehčími věcmi."
+  ],
+  "poznamky": [
+    "Při vrtání vždy ochranné brýle.",
+    "Na těžké věci (knihy, nádobí) silnější konzole a 3 body uchycení.",
+    "Když vrták v cihle propadne do dutiny, použij delší hmoždinky.",
+    "Zahnutou trasu kabelů detektor nenajde vždy – ber ho jen jako pomoc."
+  ],
+  "zdroj": ""
+}
