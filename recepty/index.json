@@ -1,6 +1,11 @@
 {
   "recepty": [
     {
+      "soubor": "2026-12-05-burty-na-pivu.json",
+      "nazev": "Buřty na pivu",
+      "pridano": "2026-12-05"
+    },
+    {
       "soubor": "2026-12-05-boeuf-bourguignon.json",
       "nazev": "Boeuf bourguignon podle Julie Child",
       "pridano": "2026-12-05"

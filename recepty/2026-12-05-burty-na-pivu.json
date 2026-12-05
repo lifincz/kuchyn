@@ -1,0 +1,37 @@
+{
+  "nazev": "Buřty na pivu",
+  "porce": 8,
+  "cas": { "priprava": 15, "vareni": 30, "odpocinek": 5, "celkem": 50 },
+  "ingredience": [
+    { "mnozstvi": "8 ks", "nazev": "buřty / špekáčky", "pozn": "aspoň 80 % masa" },
+    { "mnozstvi": "250 ml", "nazev": "černé pivo" },
+    { "mnozstvi": "200 g", "nazev": "anglická slanina" },
+    { "mnozstvi": "3 ks", "nazev": "cibule" },
+    { "mnozstvi": "2 stroužky", "nazev": "česnek" },
+    { "mnozstvi": "2 ks", "nazev": "chilli papričky" },
+    { "mnozstvi": "400 g", "nazev": "loupaná rajčata", "pozn": "z konzervy" },
+    { "mnozstvi": "2 lžíce", "nazev": "hořčice" },
+    { "mnozstvi": "1 lžička", "nazev": "sladká paprika" },
+    { "mnozstvi": "1 lžíce", "nazev": "sádlo" },
+    { "nazev": "sůl, mletý pepř" },
+    { "nazev": "čerstvý chléb", "pozn": "k podávání" }
+  ],
+  "kroky": [
+    "Troubu rozehřej na 200 °C.",
+    "Buřty oloupej a podélně nařízni. Potři je částí hořčice.",
+    "Cibuli nakrájej na plátky, česnek nasekej, chilli nakrájej.",
+    "Do naříznutých buřtů vlož plátky cibule a slaniny.",
+    "Na sádle v pekáčku orestuj zbylou slaninu a polovinu cibule.",
+    "Přidej česnek, chilli, papriku, zbytek hořčice a rajčata a krátce orestuj.",
+    "Navrch vlož buřty, opepři a zalij pivem. Sůl skoro vůbec.",
+    { "text": "Pekáček přikryj a peč.", "minuty": 15 },
+    { "text": "Odkryj a dopékej dozlatova.", "minuty": 15 },
+    { "text": "Nech chvíli odstát a podávej horké s chlebem.", "minuty": 5 }
+  ],
+  "poznamky": [
+    "Jen černé pivo – světlé může zhořknout.",
+    "Osol až na konci, buřty i hořčice jsou slané.",
+    "Pro křupavou kůrčičku zapni na 2–3 minuty gril."
+  ],
+  "zdroj": "https://www.recepty.cz/recept/burty-na-pivu-162196"
+}
