@@ -1,37 +1,40 @@
 {
-  "nazev": "Jak šetrně osušit kočku po koupeli",
-  "porce": "1 kočka",
-  "cas": { "priprava": 5, "celkem": 30 },
+  "nazev": "Jak sundat fólii z auta",
+  "porce": "1 auto",
+  "cas": { "priprava": 30, "celkem": 300 },
   "ingredience": [
-    { "skupina": "Pomůcky" },
-    { "mnozstvi": "2–3 ks", "nazev": "velké savé ručníky", "pozn": "předem nahřáté na topení" },
-    { "nazev": "ručník z mikrovlákna" },
-    { "nazev": "fén s chladným / vlažným režimem", "pozn": "jen pokud ho kočka snese" },
-    { "nazev": "kartáč nebo hřeben" },
-    { "nazev": "pamlsky" },
-    { "skupina": "Prostředí" },
-    { "nazev": "teplá místnost bez průvanu", "pozn": "aspoň 22 °C" },
-    { "nazev": "pelíšek se suchou dekou" }
+    { "skupina": "Nářadí" },
+    { "nazev": "horkovzdušná pistole", "pozn": "nebo silný fén" },
+    { "nazev": "plastová škrabka / stěrka", "pozn": "žádný kov" },
+    { "nazev": "infrateploměr", "pozn": "volitelně" },
+    { "nazev": "rukavice" },
+    { "skupina": "Chemie a úklid" },
+    { "nazev": "odstraňovač lepidla", "pozn": "určený na autolaky" },
+    { "nazev": "isopropylalkohol (IPA)" },
+    { "nazev": "autošampon" },
+    { "mnozstvi": "5+ ks", "nazev": "mikrovláknové utěrky" },
+    { "nazev": "vosk nebo sealant", "pozn": "na závěr" }
   ],
   "kroky": [
-    "Předem zavři okna a dveře a vytop místnost, ať není průvan.",
-    "Ručníky nahřej na topení a připrav si je na dosah.",
-    "Hned po koupeli kočku zabal do ručníku jako do burrita, hlavu nech venku.",
-    "Srst jemně mačkej a tupuj, nedrhni – srst by se zacuchala.",
-    "Mokrý ručník vyměň za suchý a pokračuj.",
-    "Uši a okolí očí jen opatrně otři rohem ručníku.",
-    "Zbytek vody dosaj ručníkem z mikrovlákna.",
-    "Fén jen na nejnižší teplotu a výkon, aspoň 30 cm od kočky.",
-    "Když kočka fén nesnáší, vynech ho – nestresuj ji.",
-    { "text": "Pusť kočku do teplého pelíšku a nech ji doschnout.", "minuty": 20 },
-    "Až je srst skoro suchá, jemně ji pročeš.",
-    "Odměň ji pamlskem a nech ji do úplného uschnutí uvnitř."
+    "Auto umyj, ať pod škrabku nejde písek.",
+    "Pracuj v garáži nebo ve stínu, ideálně při 20 °C a víc.",
+    "Začni na jednom dílu, třeba na kapotě.",
+    { "text": "Prohřej okraj fólie na cca 50 °C – na dotek teplý, ne horký.", "minuty": 1 },
+    "Plastovou škrabkou opatrně nadzvedni roh fólie.",
+    "Táhni pomalu a nízko, skoro souběžně s lakem.",
+    "Před sebou průběžně prohřívej další kus fólie.",
+    "Když se fólie trhá nebo nechává lepidlo, víc prohřej a zpomal.",
+    "Pásky kolem hran a lišt prohřej zvlášť a vytahuj opatrně.",
+    "Zbytky lepidla potři odstraňovačem a nech chvíli působit.",
+    "Lepidlo setři mikrovláknem nebo plastovou stěrkou.",
+    "Plochu odmasti isopropylalkoholem.",
+    "Auto znovu umyj a lak ošetři voskem nebo sealantem."
   ],
   "poznamky": [
-    "Nikdy horký fén, trouba, sušička ani topení přímo na kočku.",
-    "Mluv klidně a pracuj rychle – kočky koupel nemají rády.",
-    "Dlouhosrstá kočka schne déle, dej jí víc času.",
-    "Když se třese nebo je apatická, zavolej veterináře."
+    "Lak nepřehřívej – nad cca 70 °C se může poškodit.",
+    "Nepoužívej žiletky ani kovové škrabky.",
+    "Stará fólie ze slunce bývá křehká – jde po kouscích, počítej s víc časem.",
+    "U přelakovaných dílů může fólie strhnout i barvu – tam opatrně."
   ],
   "zdroj": ""
 }
