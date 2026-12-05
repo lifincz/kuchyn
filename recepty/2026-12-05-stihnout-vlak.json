@@ -1,0 +1,33 @@
+{
+  "nazev": "Jak stihnout vlak za 10 minut, když je to 12 minut chůze",
+  "porce": "1 vlak",
+  "cas": { "priprava": 1, "celkem": 10 },
+  "ingredience": [
+    { "skupina": "Výbava" },
+    { "nazev": "pohodlné boty", "pozn": "žádné pantofle" },
+    { "nazev": "telefon s aplikací dopravce" },
+    { "nazev": "klíče a peněženka", "pozn": "už v kapse" },
+    { "nazev": "lehké zavazadlo" },
+    { "skupina": "Matematika" },
+    { "mnozstvi": "o 20 %", "nazev": "rychleji než běžná chůze" },
+    { "mnozstvi": "cca 6 km/h", "nazev": "svižná chůze s klusem" }
+  ],
+  "kroky": [
+    "Nehledej nic dalšího – obuj se a vyraz hned.",
+    "Cestou v aplikaci zkontroluj, jestli vlak nemá zpoždění.",
+    "Zjisti číslo nástupiště, ať na nádraží nebloudíš.",
+    "Jízdenku kup v aplikaci cestou nebo až ve vlaku, ne u okénka.",
+    { "text": "Jdi svižně, rovné úseky klusem. Do kopce šetři síly.", "minuty": 8 },
+    "Silnici přecházej jen bezpečně – kvůli vlaku nestojí za to riskovat.",
+    "Na nádraží jdi rovnou na nástupiště, halu vynech.",
+    "Nastup do nejbližších dveří, svůj vagon najdeš uvnitř.",
+    "Když se dveře zavírají nebo vlak už jede, nenaskakuj.",
+    "Ujel? Najdi další spoj a příště vyraz o 5 minut dřív."
+  ],
+  "poznamky": [
+    "Zpoždění 2–3 minuty bývá běžné – vyplatí se to zkusit.",
+    "Kdo nebloudí, ušetří víc času než ten, kdo běží.",
+    "Do rozjíždějícího se vlaku nikdy nenaskakuj."
+  ],
+  "zdroj": ""
+}
