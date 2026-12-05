@@ -1,13 +1,13 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KuchyÅˆ â€“ recept</title>
+<title>Kuchyň – recept</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
   body { font-family: Roboto, "Segoe UI", Arial, sans-serif; -webkit-user-select: none; user-select: none; }
-  /* VirtuÃ¡lnÃ­ plocha 1920x1080, Å¡kÃ¡luje se na velikost okna. Kalibrace se uklÃ¡dÃ¡ v tÄ›chto souÅ™adnicÃ­ch. */
+  /* Virtuální plocha 1920x1080, škáluje se na velikost okna. Kalibrace se ukládá v těchto souřadnicích. */
   #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #000; }
   .region { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #f6f1e7; color: #151515; overflow: hidden; box-sizing: border-box; }
   .inner, .measure .inner { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 26px 28px 58px; box-sizing: border-box; overflow: hidden; line-height: 1.22; font-weight: 500; }
@@ -25,7 +25,7 @@
   .times { display: grid; grid-template-columns: auto 1fr; gap: .15em .5em; margin: 0 0 .6em; }
   .times b { font-weight: 800; }
   .note { margin: 0 0 .45em; padding-left: .8em; position: relative; overflow-wrap: anywhere; }
-  .note::before { content: "â€¢"; position: absolute; left: 0; color: #8a3b12; }
+  .note::before { content: "•"; position: absolute; left: 0; color: #8a3b12; }
   .msg { font-size: 1.1em; color: #8a3b12; }
   .pg { position: absolute; right: 22px; bottom: 12px; font-size: 26px; font-weight: 800; color: #8a3b12; }
   .banner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 .6em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
@@ -56,17 +56,17 @@
   var REFRESH_MS = 2 * 60 * 1000;
   var LS_REGIONS = 'kuchyn.regions.v1', LS_SETTINGS = 'kuchyn.settings.v1', LS_RECIPE = 'kuchyn.recipe.v1';
 
-  // Rohy: 1 = levÃ½ hornÃ­, 2 = pravÃ½ hornÃ­, 3 = pravÃ½ dolnÃ­, 4 = levÃ½ dolnÃ­ (souÅ™adnice 1920x1080).
-  // VÃ½chozÃ­ hodnoty spoÄtenÃ© z fotky projekce (homografie foto -> projektor).
-  // Ãšchytky jsou u levÃ©ho okraje dvÃ­Å™ek ve spodnÃ­ polovinÄ›, proto levÃ¡ hrana oblastÃ­ zaÄÃ­nÃ¡ aÅ¾ za nimi.
-  // DvÃ­Å™ko 3 je kratÅ¡Ã­ a v jinÃ© hloubce.
+  // Rohy: 1 = levý horní, 2 = pravý horní, 3 = pravý dolní, 4 = levý dolní (souřadnice 1920x1080).
+  // Výchozí hodnoty spočtené z fotky projekce (homografie foto -> projektor).
+  // Úchytky jsou u levého okraje dvířek ve spodní polovině, proto levá hrana oblastí začíná až za nimi.
+  // Dvířko 3 je kratší a v jiné hloubce.
   var DEFAULT_REGIONS = [
     { role: 'ingredience', c: [[25, 235], [415, 230], [420, 780], [10, 790]] },
     { role: 'kroky',       c: [[505, 230], [905, 225], [935, 760], [520, 770]] },
     { role: 'kroky',       c: [[1005, 235], [1390, 230], [1430, 635], [1035, 640]] },
     { role: 'info',        c: [[1495, 230], [1765, 225], [1835, 740], [1550, 745]] }
   ];
-  // NovÃ¡ oblast (napÅ™. pruh na obkladu nad linkou)
+  // Nová oblast (např. pruh na obkladu nad linkou)
   var NEW_REGION = { role: 'banner', c: [[300, 880], [1300, 880], [1300, 1010], [300, 1010]] };
 
   // ---------- stav ----------
@@ -75,7 +75,7 @@
   var recipe = null, recipeText = null, loadError = false;
   var page = 0, totalPages = 1;
   var calib = null; // { r, c, tb, confirmReset }
-  var layout = [];  // [{ w, h, pages:[{html,fs}] | null }] pro kaÅ¾dou oblast
+  var layout = [];  // [{ w, h, pages:[{html,fs}] | null }] pro každou oblast
 
   var stage = document.getElementById('stage');
   var regionsEl = document.getElementById('regions');
@@ -87,11 +87,15 @@
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
 
-  // ---------- Å¡kÃ¡lovÃ¡nÃ­ plochy ----------
+  // ---------- škálování plochy ----------
   function fitStage() {
-    var s = Math.min(window.innerWidth / VW, window.innerHeight / VH);
-    var tx = (window.innerWidth - VW * s) / 2, ty = (window.innerHeight - VH * s) / 2;
+    var W = document.documentElement.clientWidth || window.innerWidth;
+    var H = document.documentElement.clientHeight || window.innerHeight;
+    if (!W || !H) { setTimeout(fitStage, 100); return; } // WebView ještě nemá rozměry
+    var s = Math.min(W / VW, H / VH);
+    var tx = (W - VW * s) / 2, ty = (H - VH * s) / 2;
     stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+    if (window.console) console.log('kuchyn fit ' + W + 'x' + H + ' inner ' + window.innerWidth + 'x' + window.innerHeight + ' dpr ' + window.devicePixelRatio + ' s ' + s);
   }
 
   // ---------- corner-pin (homografie -> matrix3d) ----------
@@ -136,7 +140,7 @@
     };
   }
 
-  // ---------- formÃ¡tovÃ¡nÃ­ receptu ----------
+  // ---------- formátování receptu ----------
   function fmtMin(v) {
     if (v == null || v === '') return null;
     if (typeof v === 'string') return esc(v);
@@ -151,11 +155,11 @@
   }
   function stepHtml(it, i) {
     var t = typeof it === 'string' ? it : it.text;
-    var min = typeof it === 'object' && it.minuty ? '<span class="tm">â± ' + fmtMin(it.minuty) + '</span>' : '';
+    var min = typeof it === 'object' && it.minuty ? '<span class="tm">⏱ ' + fmtMin(it.minuty) + '</span>' : '';
     return '<div class="step"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(t) + min + '</span></div>';
   }
 
-  // ---------- mÄ›Å™enÃ­ a strÃ¡nkovÃ¡nÃ­ ----------
+  // ---------- měření a stránkování ----------
   function fits(w, h, html, fs) {
     mbox.style.width = w + 'px'; mbox.style.height = h + 'px';
     minner.style.fontSize = fs + 'px';
@@ -167,7 +171,7 @@
     while (fs > settings.fs * 0.6 && !fits(w, h, html, fs)) fs -= 2;
     return { html: html, fs: fs };
   }
-  // RozdÄ›lÃ­ poloÅ¾ky do strÃ¡nek tak, aby se veÅ¡ly do oblasti wÃ—h. header(pageIdx) se pÅ™idÃ¡ na zaÄÃ¡tek kaÅ¾dÃ© strÃ¡nky.
+  // Rozdělí položky do stránek tak, aby se vešly do oblasti w×h. header(pageIdx) se přidá na začátek každé stránky.
   function paginate(items, w, h, header) {
     var pages = [], cur = [];
     for (var i = 0; i < items.length; i++) {
@@ -191,21 +195,21 @@
       if (reg.role === 'ingredience') {
         var porce = R.porce ? '<p class="sub">' + esc(R.porce) + (typeof R.porce === 'number' ? ' porce' : '') + '</p>' : '';
         L.pages = paginate((R.ingredience || []).map(ingHtml), L.w, L.h, function (p) {
-          return '<h1>' + esc(R.nazev) + '</h1>' + (p === 0 ? porce : '<p class="sub">pokraÄovÃ¡nÃ­</p>') + '<h2>Ingredience</h2>';
+          return '<h1>' + esc(R.nazev) + '</h1>' + (p === 0 ? porce : '<p class="sub">pokračování</p>') + '<h2>Ingredience</h2>';
         });
       } else if (reg.role === 'info') {
         var c = R.cas || {}, rows = '';
-        [['PÅ™Ã­prava', c.priprava], ['VaÅ™enÃ­', c.vareni], ['OdpoÄinek', c.odpocinek], ['Celkem', c.celkem]].forEach(function (x) {
+        [['Příprava', c.priprava], ['Vaření', c.vareni], ['Odpočinek', c.odpocinek], ['Celkem', c.celkem]].forEach(function (x) {
           var v = fmtMin(x[1]); if (v) rows += '<span>' + x[0] + '</span><b>' + v + '</b>';
         });
         if (R.porce) rows += '<span>Porce</span><b>' + esc(R.porce) + '</b>';
-        var head = (rows ? '<h2>ÄŒasy</h2><div class="times">' + rows + '</div>' : '');
+        var head = (rows ? '<h2>Časy</h2><div class="times">' + rows + '</div>' : '');
         var notes = (R.poznamky || []).map(function (n) { return '<div class="note">' + esc(n) + '</div>'; });
-        L.pages = paginate(notes, L.w, L.h, function (p) { return (p === 0 ? head : '') + (notes.length ? '<h2>PoznÃ¡mky</h2>' : ''); });
+        L.pages = paginate(notes, L.w, L.h, function (p) { return (p === 0 ? head : '') + (notes.length ? '<h2>Poznámky</h2>' : ''); });
       }
     });
 
-    // kroky teÄou postupnÄ› pÅ™es vÅ¡echny oblasti s rolÃ­ "kroky" (dvÃ­Å™ka 2 â†’ 3 â†’ dalÅ¡Ã­ strana)
+    // kroky tečou postupně přes všechny oblasti s rolí "kroky" (dvířka 2 → 3 → další strana)
     var stepRegs = [];
     regions.forEach(function (r, i) { if (r.role === 'kroky') stepRegs.push(i); });
     if (stepRegs.length) {
@@ -215,7 +219,7 @@
         var head = chunks.length === 0 ? '<h2>Postup</h2>' : '';
         var cur = [];
         while (pos < steps.length && fits(L.w, L.h, head + cur.concat(steps[pos]).join(''), settings.fs)) cur.push(steps[pos++]);
-        if (!cur.length && pos < steps.length) cur.push(steps[pos++]); // jeden dlouhÃ½ krok â€“ zmenÅ¡Ã­ se pÃ­smo
+        if (!cur.length && pos < steps.length) cur.push(steps[pos++]); // jeden dlouhý krok – zmenší se písmo
         chunks.push(finalize(L.w, L.h, head + cur.join('')));
         k++;
         if (pos >= steps.length) break;
@@ -231,7 +235,7 @@
     if (page >= totalPages) page = totalPages - 1;
   }
 
-  // ---------- vykreslenÃ­ ----------
+  // ---------- vykreslení ----------
   function render() {
     buildLayout();
     regionsEl.innerHTML = '';
@@ -243,16 +247,16 @@
       el.style.transform = matrix3d(reg.c, L.w, L.h);
       var html = '';
       if (!recipe) {
-        if (idx === 0) html = '<div class="inner"><p class="msg">' + (loadError ? 'Recept se nepodaÅ™ilo naÄÃ­st. ZkusÃ­m to znovu.' : 'NaÄÃ­tÃ¡m receptâ€¦') + '</p></div>';
+        if (idx === 0) html = '<div class="inner"><p class="msg">' + (loadError ? 'Recept se nepodařilo načíst. Zkusím to znovu.' : 'Načítám recept…') + '</p></div>';
       } else if (reg.role === 'banner') {
         html = '<div class="banner" style="font-size:' + Math.round(L.h * 0.45) + 'px">' + esc(recipe.nazev) +
-          (totalPages > 1 ? '&nbsp;Â·&nbsp;' + (page + 1) + '/' + totalPages : '') + '</div>';
+          (totalPages > 1 ? '&nbsp;·&nbsp;' + (page + 1) + '/' + totalPages : '') + '</div>';
       } else if (L.pages) {
         var pg = L.pages[Math.min(page, L.pages.length - 1)];
-        // ingredience a info zÅ¯stÃ¡vajÃ­ na poslednÃ­ strÃ¡nce, kroky na prÃ¡zdnÃ½ch strÃ¡nkÃ¡ch prÃ¡zdnÃ©
+        // ingredience a info zůstávají na poslední stránce, kroky na prázdných stránkách prázdné
         if (reg.role === 'kroky' && page >= L.pages.length) pg = { html: '', fs: settings.fs };
         html = '<div class="inner" style="font-size:' + pg.fs + 'px">' + pg.html + '</div>';
-        if (totalPages > 1) html += '<div class="pg">' + (page > 0 ? 'â—€ ' : '') + (page + 1) + '/' + totalPages + (page < totalPages - 1 ? ' â–¶' : '') + '</div>';
+        if (totalPages > 1) html += '<div class="pg">' + (page > 0 ? '◀ ' : '') + (page + 1) + '/' + totalPages + (page < totalPages - 1 ? ' ▶' : '') + '</div>';
       }
       if (calib) html += helpHtml(idx);
       el.innerHTML = html;
@@ -261,7 +265,7 @@
     drawOverlay();
   }
 
-  // RychlÃ¡ aktualizace jen geometrie (pÅ™i posunu rohu), plnÃ© pÅ™ekreslenÃ­ se odloÅ¾Ã­.
+  // Rychlá aktualizace jen geometrie (při posunu rohu), plné překreslení se odloží.
   var relayoutTimer = null;
   function updateGeometry(idx) {
     var el = regionsEl.children[idx];
@@ -277,30 +281,30 @@
 
   // ---------- kalibrace ----------
   var TOOLBAR = [
-    ['add', 'ï¼‹ PÅ™idat oblast'],
-    ['remove', 'ï¼ Odebrat poslednÃ­ oblast'],
-    ['fsup', 'A+ VÄ›tÅ¡Ã­ pÃ­smo'],
-    ['fsdown', 'Aâˆ’ MenÅ¡Ã­ pÃ­smo'],
-    ['reset', 'â†º VÃ½chozÃ­ rozloÅ¾enÃ­'],
-    ['done', 'âœ“ Hotovo (uloÅ¾it a ukonÄit)']
+    ['add', '＋ Přidat oblast'],
+    ['remove', '－ Odebrat poslední oblast'],
+    ['fsup', 'A+ Větší písmo'],
+    ['fsdown', 'A− Menší písmo'],
+    ['reset', '↺ Výchozí rozložení'],
+    ['done', '✓ Hotovo (uložit a ukončit)']
   ];
-  var ROLE_NAMES = { ingredience: 'nÃ¡zev + ingredience', kroky: 'postup', info: 'Äasy a poznÃ¡mky', banner: 'pruh s nÃ¡zvem' };
+  var ROLE_NAMES = { ingredience: 'název + ingredience', kroky: 'postup', info: 'časy a poznámky', banner: 'pruh s názvem' };
 
   function helpHtml(idx) {
     if (!calib) return '';
     var inToolbar = calib.r >= regions.length;
     if (inToolbar && idx === 0) {
-      return '<div class="help"><b>KALIBRACE â€“ nabÃ­dka</b><br>' + TOOLBAR.map(function (t, i) {
+      return '<div class="help"><b>KALIBRACE – nabídka</b><br>' + TOOLBAR.map(function (t, i) {
         var label = t[1];
-        if (t[0] === 'reset' && calib.confirmReset) label = 'â†º Opravdu? Stiskni OK znovu';
+        if (t[0] === 'reset' && calib.confirmReset) label = '↺ Opravdu? Stiskni OK znovu';
         if (t[0] === 'fsup' || t[0] === 'fsdown') label += ' (' + settings.fs + ')';
         return '<div class="tb' + (i === calib.tb ? ' sel' : '') + '">' + label + '</div>';
-      }).join('') + '<small>â–²â–¼ vÃ½bÄ›r Â· OK potvrdit Â· Back zpÄ›t na rohy</small></div>';
+      }).join('') + '<small>▲▼ výběr · OK potvrdit · Back zpět na rohy</small></div>';
     }
     if (!inToolbar && idx === calib.r) {
-      return '<div class="help"><b>KALIBRACE</b> Â· oblast ' + (idx + 1) + '/' + regions.length +
+      return '<div class="help"><b>KALIBRACE</b> · oblast ' + (idx + 1) + '/' + regions.length +
         ' (' + (ROLE_NAMES[regions[idx].role] || regions[idx].role) + ')<br>Roh <b>' + (calib.c + 1) + '</b>' +
-        ' [' + regions[idx].c[calib.c].join(', ') + ']<br><small>Å¡ipky = posun Â· OK = dalÅ¡Ã­ roh Â· Back = zpÄ›t Â· dlouhÃ© OK = konec</small></div>';
+        ' [' + regions[idx].c[calib.c].join(', ') + ']<br><small>šipky = posun · OK = další roh · Back = zpět · dlouhé OK = konec</small></div>';
     }
     return '';
   }
@@ -343,7 +347,7 @@
     if (calib.r >= regions.length) { calib.r = regions.length - 1; calib.c = 3; render(); return; }
     calib.c--;
     if (calib.c < 0) {
-      if (calib.r === 0) { toggleCalib(); return; } // zpÄ›t z ÃºplnÄ› prvnÃ­ho rohu = konec kalibrace
+      if (calib.r === 0) { toggleCalib(); return; } // zpět z úplně prvního rohu = konec kalibrace
       calib.r--; calib.c = 3;
     }
     render();
@@ -355,13 +359,13 @@
       calib.confirmReset = false;
       render(); return;
     }
-    var step = rep < 6 ? 5 : rep < 16 ? 10 : rep < 30 ? 20 : 40; // pÅ™i podrÅ¾enÃ­ zrychluje
+    var step = rep < 6 ? 5 : rep < 16 ? 10 : rep < 30 ? 20 : 40; // při podržení zrychluje
     var p = regions[calib.r].c[calib.c];
     if (dir === 'left') p[0] -= step; if (dir === 'right') p[0] += step;
     if (dir === 'up') p[1] -= step; if (dir === 'down') p[1] += step;
     p[0] = Math.max(0, Math.min(VW, p[0])); p[1] = Math.max(0, Math.min(VH, p[1]));
     saveJSON(LS_REGIONS, regions);
-    // nÃ¡povÄ›da s aktuÃ¡lnÃ­mi souÅ™adnicemi
+    // nápověda s aktuálními souřadnicemi
     var el = regionsEl.children[calib.r];
     if (el) { var hp = el.querySelector('.help'); if (hp) hp.outerHTML = helpHtml(calib.r); }
     updateGeometry(calib.r);
@@ -380,7 +384,7 @@
     saveCalib(); render();
   }
 
-  // ---------- ovlÃ¡dÃ¡nÃ­ ----------
+  // ---------- ovládání ----------
   function keyName(e) {
     switch (e.key) {
       case 'ArrowLeft': return 'left'; case 'ArrowRight': return 'right';
@@ -403,7 +407,7 @@
     e.preventDefault();
     if (k === 'ok') {
       if (!ok.down) { ok = { down: true, fired: false, timer: setTimeout(longOK, LONG_MS) }; }
-      else if (e.repeat) longOK(); // Android posÃ­lÃ¡ opakovanÃ½ keydown pÅ™i dlouhÃ©m stisku
+      else if (e.repeat) longOK(); // Android posílá opakovaný keydown při dlouhém stisku
       return;
     }
     if (k === 'back') { if (!e.repeat) handleBack(); return; }
@@ -420,10 +424,10 @@
   });
 
   function handleBack() { if (calib) { calibBack(); return true; } return false; }
-  // VolÃ¡ Android aplikace pÅ™i stisku Back: true = strÃ¡nka to zpracovala, false = aplikace se zavÅ™e.
+  // Volá Android aplikace při stisku Back: true = stránka to zpracovala, false = aplikace se zavře.
   window.kuchynBack = handleBack;
 
-  // ---------- naÄÃ­tÃ¡nÃ­ receptu ----------
+  // ---------- načítání receptu ----------
   function applyRecipe(text) {
     if (text === recipeText) return;
     var r = JSON.parse(text);
