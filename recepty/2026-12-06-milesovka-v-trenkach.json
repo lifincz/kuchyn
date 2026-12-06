@@ -1,0 +1,37 @@
+{
+  "nazev": "Jak vylézt na Milešovku v −2 °C jen v trenkách",
+  "porce": "1 otužilec",
+  "cas": { "priprava": 10, "celkem": 150 },
+  "ingredience": [
+    { "skupina": "Na sobě (povinně)" },
+    { "nazev": "trenky" },
+    { "nazev": "pevné boty s protiskluzovou podrážkou", "pozn": "nebo nesmeky" },
+    { "nazev": "čepice a rukavice", "pozn": "aspoň na výstup" },
+    { "skupina": "S sebou" },
+    { "nazev": "kamarád", "pozn": "fotí a hlídá" },
+    { "nazev": "batoh s oblečením", "pozn": "mikina, kalhoty, bunda" },
+    { "nazev": "termoska s teplým čajem" },
+    { "nazev": "ručník" },
+    { "nazev": "nabitý telefon" }
+  ],
+  "kroky": [
+    "Den předem nepij alkohol a pořádně se najez.",
+    "Zkontroluj předpověď větru – Milešovka je největrnější hora u nás.",
+    "Vyrážej oblečený, svlékat se budeš až na vrcholu.",
+    { "text": "Výstup z Milešova je krátký, ale prudký a kamenitý. Jdi v klidu.", "minuty": 60 },
+    "Za mrazu bývá cesta namrzlá – nesmeky se vyplatí.",
+    "Nahoře se schovej za budovu observatoře, mimo vítr.",
+    { "text": "Svlékni se do trenek, boty nech, rychle fotku.", "minuty": 2 },
+    "Hned se oblékej: mikina, bunda, pak kalhoty.",
+    "Napij se teplého čaje a sestupuj oblečený.",
+    { "text": "Dolů opatrně, z kopce se na ledu kloužeš víc.", "minuty": 45 },
+    "Doma se zahřívej postupně, ne hned horkou sprchou."
+  ],
+  "poznamky": [
+    "−2 °C v silném větru na vrcholu působí jako −10 °C.",
+    "Alkohol nezahřívá – naopak zrychluje prochladnutí.",
+    "Když se přestaneš třást nebo jsi zmatený: hned se obleč a volej 155.",
+    "Při silném větru nebo mokru to odlož."
+  ],
+  "zdroj": ""
+}
