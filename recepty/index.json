@@ -1,6 +1,11 @@
 {
   "recepty": [
     {
+      "soubor": "2026-12-06-vylesovka-v-trenkach.json",
+      "nazev": "Jak vylézt na Vylešovku v −2 °C jen v trenkách",
+      "pridano": "2026-12-06"
+    },
+    {
       "soubor": "2026-12-05-stihnout-vlak.json",
       "nazev": "Jak stihnout vlak za 10 minut, když je to 12 minut chůze",
       "pridano": "2026-12-05"
